@@ -73,7 +73,7 @@ async function getFixRequest(correlationId) {
         });
 
         if (!fixRequest) {
-            logger.warn(`[FIX_REQUEST_NOT_FOUND] correlation=${correlationId}`);
+            logger.warn('[FIX_REQUEST_NOT_FOUND] correlation=' + JSON.stringify(correlationId));
             return null;
         }
 
@@ -160,10 +160,10 @@ async function findCorrelationIdByHash(repository, issueNumber, correlationHash)
             ({ correlation_id }) => crypto.createHash('sha256').update(correlation_id).digest('hex') === correlationHash
         );
 
-        logger.info(`[FIX_REQUEST_HASH_LOOKUP] repo=${repository}, pr=#${issueNumber}, candidates=${candidates.length}, matched=${!!match}`);
+        logger.info('[FIX_REQUEST_HASH_LOOKUP] repo=' + JSON.stringify(repository) + ', pr=#' + JSON.stringify(issueNumber) + ', candidates=' + candidates.length + ', matched=' + (!!match));
         return match?.correlation_id ?? null;
     } catch (error) {
-        logger.error(`[FIX_REQUEST_HASH_LOOKUP_ERROR] repo=${repository}, pr=#${issueNumber}: ${error instanceof Error ? error.message : String(error)}\n${error instanceof Error ? error.stack : ''}`);
+        logger.error('[FIX_REQUEST_HASH_LOOKUP_ERROR] repo=' + JSON.stringify(repository) + ', pr=#' + JSON.stringify(issueNumber) + ': ' + (error instanceof Error ? error.message : String(error)) + '\n' + (error instanceof Error ? error.stack : ''));
         return null;
     }
 }

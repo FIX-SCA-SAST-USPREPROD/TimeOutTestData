@@ -3,7 +3,7 @@ const { calculateAuthorizationHeader } = require("../utils/util");
 const RestUtil = require("../utils/restUtil");
 
 const validateCredentials = async (hostName, veracodeApiId, veracodeApiKey, resourceUri, selfUserUri) => {
-    logger.info(`Executing Veracode API to validate credentials for host: ${hostName}`);
+    logger.info(`Executing Veracode API to validate credentials for host: ${JSON.stringify(hostName)}`);
     const queryAttribute = '';
     const queryValue = '';
     const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${queryValue}` : '';
@@ -21,7 +21,7 @@ const validateCredentials = async (hostName, veracodeApiId, veracodeApiKey, reso
     try {
         return await RestUtil.get(appUrl, headers);
     } catch (error) {
-        logger.error(`Error while executing validating veracode credentials api for the hostName ${hostName}: ${error.stack || null}`);
+        logger.error(`Error while executing validating veracode credentials api for the hostName ${JSON.stringify(hostName)}: ${error.stack || null}`);
         return {
             status: 500,
             error: `Error while validating veracode credentials ${error instanceof Error ? error.message : String(error)}`

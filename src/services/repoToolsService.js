@@ -49,13 +49,13 @@ const LinkOrganizationToRepoTools = async (scmAppIds, accessToken, headers) => {
         const responseMessage = response?.data?.message || (response.status === HttpStatusCode.Ok ? 'Successfully linked organization(s)' : 'Unknown error');
 
         if (response.status === HttpStatusCode.Ok) {
-            logger.info(`[LinkOrganizationToRepoTools] SUCCESS - Organization(s) linking completed. scmAppIds: ${JSON.stringify(appIds)}, message: ${responseMessage}`);
+            logger.info(`[LinkOrganizationToRepoTools] SUCCESS - Organization(s) linking completed. scmAppIds: ${JSON.stringify(appIds)}, message: ${JSON.stringify(responseMessage)}`);
             return {
                 status: response.status,
                 message: responseMessage
             };
         } else {
-            logger.error(`[LinkOrganizationToRepoTools] FAILED - Organization(s) linking failed. scmAppIds: ${JSON.stringify(appIds)}, status: ${response.status}, message: ${responseMessage}`);
+            logger.error(`[LinkOrganizationToRepoTools] FAILED - Organization(s) linking failed. scmAppIds: ${JSON.stringify(appIds)}, status: ${response.status}, message: ${JSON.stringify(responseMessage)}`);
             return {
                 status: response.status,
                 message: `Failed to link organization(s): ${responseMessage}`
@@ -97,14 +97,14 @@ const CreateAndLinkScmApplications = async (organizations, headers) => {
         const responseMessage = response?.data?.message || (response.status === HttpStatusCode.Ok ? 'Successfully created and linked SCM applications' : 'Unknown error');
 
         if (response.status === HttpStatusCode.Ok) {
-            logger.info(`[CreateAndLinkScmApplications] SUCCESS - SCM Applications created and linked. Count: ${organizations.length}, message: ${responseMessage}`);
+            logger.info(`[CreateAndLinkScmApplications] SUCCESS - SCM Applications created and linked. Count: ${organizations.length}, message: ${JSON.stringify(responseMessage)}`);
             return {
                 status: response.status,
                 message: responseMessage,
                 data: response?.data
             };
         } else {
-            logger.error(`[CreateAndLinkScmApplications] FAILED - Creating and linking SCM Applications failed. Count: ${organizations.length}, status: ${response.status}, message: ${responseMessage}`);
+            logger.error(`[CreateAndLinkScmApplications] FAILED - Creating and linking SCM Applications failed. Count: ${organizations.length}, status: ${response.status}, message: ${JSON.stringify(responseMessage)}`);
             return {
                 status: response.status,
                 message: `Failed to create and link SCM applications: ${responseMessage}`
