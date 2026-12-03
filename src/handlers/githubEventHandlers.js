@@ -190,7 +190,7 @@ module.exports = async (eventHandler, headers) => {
             const expectedAppId = process.env.APP_ID;
 
             const appIdMatches = appId && expectedAppId && appId === Number(expectedAppId);
-            console.log(`🔍 [CHECK_RUN ANALYTICS] checkRunName: ${checkRunName}, appId: ${appId}, expectedAppId: ${expectedAppId}, match: ${appIdMatches}`);
+            logger.info(`🔍 [CHECK_RUN ANALYTICS] checkRunName: ${checkRunName}, appId: ${appId}, expectedAppId: ${expectedAppId}, match: ${appIdMatches}`);
 
             // Only send analytics for our Veracode scan check runs (match by app ID)
             if (appIdMatches) {
