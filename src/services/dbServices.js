@@ -31,7 +31,7 @@ const upsertHost = async (data) => {
         });
 
         if (host) {
-            logger.info(`Updating host details for hostName: ${hostName}`);
+            logger.info(`Updating host details for hostName: ${JSON.stringify(hostName)}`);
 
             host = hostRepository.merge(host, {
                 type: type,
@@ -43,7 +43,7 @@ const upsertHost = async (data) => {
                 status: data.status || host.status,
             });
         } else {
-            logger.info(`Inserting host detail for hostName: ${hostName}`);
+            logger.info(`Inserting host detail for hostName: ${JSON.stringify(hostName)}`);
 
             host = hostRepository.create({
                 name: hostName,
@@ -60,7 +60,7 @@ const upsertHost = async (data) => {
         const hostResult = await hostRepository.save(host);
 
         logger.info(
-            `Host details upserted successfully for the ${hostName} hostName.`
+            `Host details upserted successfully for the ${JSON.stringify(hostName)} hostName.`
         );
 
         return hostResult;
@@ -108,7 +108,7 @@ const insertProbotAppDetails = async (data) => {
         if (probotAppDetail) {
 
             logger.info(
-                `Updating probot app detail for hostId: ${data.hostId}`
+                `Updating probot app detail for hostId: ${JSON.stringify(data.hostId)}`
             );
 
             probotAppDetail =
@@ -120,7 +120,7 @@ const insertProbotAppDetails = async (data) => {
         } else {
 
             logger.info(
-                `Inserting probot app detail for hostId: ${data.hostId}`
+                `Inserting probot app detail for hostId: ${JSON.stringify(data.hostId)}`
             );
 
             probotAppDetail =
@@ -138,7 +138,7 @@ const insertProbotAppDetails = async (data) => {
             );
 
         logger.info(
-            `ProbotApp details upserted successfully for hostId ${data.hostId}.`
+            `ProbotApp details upserted successfully for hostId ${JSON.stringify(data.hostId)}.`
         );
 
         return probotAppResult;
@@ -209,7 +209,7 @@ const insertSecretData = async (data) => {
         if (secretDetail) {
 
             logger.info(
-                `Updating secret detail for organizationId: ${data.organizationId}`
+                `Updating secret detail for organizationId: ${JSON.stringify(data.organizationId)}`
             );
 
             const decryptedSecret =
@@ -223,7 +223,7 @@ const insertSecretData = async (data) => {
         } else {
 
             logger.info(
-                `Inserting secret detail for organizationId: ${data.organizationId}`
+                `Inserting secret detail for organizationId: ${JSON.stringify(data.organizationId)}`
             );
 
             secretDetail = secretRepository.create({
@@ -242,7 +242,7 @@ const insertSecretData = async (data) => {
             await secretRepository.save(encryptedSecret);
 
         logger.info(
-            `Secrets upserted successfully for organizationId ${data.organizationId}.`
+            `Secrets upserted successfully for organizationId ${JSON.stringify(data.organizationId)}.`
         );
 
         return secretResult;
@@ -250,7 +250,7 @@ const insertSecretData = async (data) => {
 };
 
 const fetchProbotAppDetailsByHostName = async (hostName) => {
-    logger.info(`Retrieving probot app detail by ${hostName} hostName from database`);
+    logger.info(`Retrieving probot app detail by ${JSON.stringify(hostName)} hostName from database`);
 
     if (!hostName)
         throw new Error("Host name is required");
@@ -285,14 +285,14 @@ const fetchProbotAppDetailsByHostName = async (hostName) => {
     });
 
     hostData?.probotapp?.slug
-        ? logger.info(`Fetched ${hostData?.probotapp?.slug} app details from database for ${hostName} hostName`)
-        : logger.info(`App details not found for ${hostName} hostName`);
+        ? logger.info(`Fetched ${JSON.stringify(hostData?.probotapp?.slug)} app details from database for ${JSON.stringify(hostName)} hostName`)
+        : logger.info(`App details not found for ${JSON.stringify(hostName)} hostName`);
 
     return hostData;
 };
 
 const fetchSecretsByHostName = async (hostName, organizationId) => {
-    logger.info(`Retrieving secret detail by ${hostName} hostName from database.`);
+    logger.info(`Retrieving secret detail by ${JSON.stringify(hostName)} hostName from database.`);
 
     if (!hostName) {
         throw new Error("Host name is required");
@@ -336,13 +336,13 @@ const fetchSecretsByHostName = async (hostName, organizationId) => {
         });
 
     const decryptedSecret = organizationData?.secret ? decryptSensitiveFields(organizationData?.secret) : null;
-    const message = decryptedSecret ? `Successfully retrieved secret for the hostName ${hostName}.` : `No secret record found for the hostName ${hostName}.`
+    const message = decryptedSecret ? `Successfully retrieved secret for the hostName ${JSON.stringify(hostName)}.` : `No secret record found for the hostName ${JSON.stringify(hostName)}.`
     logger.info(message);
     return decryptedSecret;
 };
 
 const upsertOrganization = async (data) => {
-    logger.info(`Upserting ${data?.organizationName || data?.name} organization data for host: ${data?.hostName}`);
+    logger.info(`Upserting ${JSON.stringify(data?.organizationName || data?.name)} organization data for host: ${JSON.stringify(data?.hostName)}`);
     const hostRepository = AppDataSource.getRepository(Host);
     const organizationRepository = AppDataSource.getRepository(Organization);
     const host = await hostRepository.findOne({
@@ -364,20 +364,20 @@ const upsertOrganization = async (data) => {
     });
     if (organizationData) {
         organizationData = organizationRepository.merge(organizationData, data);
-        logger.info(`Updating ${data?.organizationName || data?.name} organization details for the hostName ${data.hostName}.`);
+        logger.info(`Updating ${JSON.stringify(data?.organizationName || data?.name)} organization details for the hostName ${JSON.stringify(data.hostName)}.`);
     } else {
         data.installationId = uuidv4();
         data.hostId = host.id;
         organizationData = organizationRepository.create({...data});
-        logger.info(`Inserting ${data?.organizationName || data?.name} organization details for the hostName ${data.hostName}.`);
+        logger.info(`Inserting ${JSON.stringify(data?.organizationName || data?.name)} organization details for the hostName ${JSON.stringify(data.hostName)}.`);
     }
     organizationData = await organizationRepository.save(organizationData);
-    logger.info(`${data?.organizationName || data?.name} organization data upserted for host: ${data?.hostName}`);
+    logger.info(`${JSON.stringify(data?.organizationName || data?.name)} organization data upserted for host: ${JSON.stringify(data?.hostName)}`);
     return organizationData;
 }
 
 const fetchGhesHostByVeracodeOrgId = async (veracodeOrganizationId, veracodeUserId) => {
-    logger.info(`Retrieving host/s based on the ${veracodeOrganizationId} veracodeOrganizationId from database.`);
+    logger.info(`Retrieving host/s based on the ${JSON.stringify(veracodeOrganizationId)} veracodeOrganizationId from database.`);
     const hostRepository = AppDataSource.getRepository(Host);
 
     const hosts = await hostRepository.find({
@@ -397,12 +397,12 @@ const fetchGhesHostByVeracodeOrgId = async (veracodeOrganizationId, veracodeUser
         },
     });
 
-    logger.info(`Fetched ${hosts.length} host(s) for veracodeOrganizationId: ${veracodeOrganizationId}`);
+    logger.info(`Fetched ${hosts.length} host(s) for veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}`);
     return hosts;
 };
 
 const fetchOrganizationDetails = async (hostName) => {
-    logger.info(`Retrieving organization/s based on the ${hostName} hostName from database`);
+    logger.info(`Retrieving organization/s based on the ${JSON.stringify(hostName)} hostName from database`);
     const hostRepository = AppDataSource.getRepository(Host);
     const hostOrganizations = await hostRepository.findOne({
         where: {name: hostName, status: Status.Active},
@@ -424,13 +424,13 @@ const fetchOrganizationDetails = async (hostName) => {
             },
         }
     });
-    logger.info(`Fetched ${hostOrganizations?.organizations?.length || 0} organization/s from database for hostName: ${hostName}`);
+    logger.info(`Fetched ${hostOrganizations?.organizations?.length || 0} organization/s from database for hostName: ${JSON.stringify(hostName)}`);
     return hostOrganizations?.organizations || [];
 };
 
 
 const fetchOrganizationDetailsById = async (hostName, organizationIds, veracodeOrganizationId, veracodeUserId) => {
-    logger.info(`Retrieving organization/s based on the ${organizationIds} ids for ${hostName} hostName from database`);
+    logger.info(`Retrieving organization/s based on the ${JSON.stringify(organizationIds)} ids for ${JSON.stringify(hostName)} hostName from database`);
     const hostRepository = AppDataSource.getRepository(Host);
     const hostDetail = await hostRepository.findOne({
         where: {
@@ -440,7 +440,7 @@ const fetchOrganizationDetailsById = async (hostName, organizationIds, veracodeO
     });
 
     if (!hostDetail) {
-        logger.warn(`No host found for ${hostName}`);
+        logger.warn(`No host found for ${JSON.stringify(hostName)}`);
         return [];
     }
 
@@ -480,12 +480,12 @@ const fetchOrganizationDetailsById = async (hostName, organizationIds, veracodeO
         },
     });
 
-    logger.info(`Fetched ${organizations?.length || 0} based on the ${organizationIds} ids for hostName: ${hostName}`);
+    logger.info(`Fetched ${organizations?.length || 0} based on the ${JSON.stringify(organizationIds)} ids for hostName: ${JSON.stringify(hostName)}`);
     return organizations || [];
 };
 
 const updateGhesHostById = async (hostId, hostName, dataToUpdate) => {
-    logger.info(`Updating host data with ${JSON.stringify(dataToUpdate)} for hostId: ${hostId}, host: ${hostName}`);
+    logger.info(`Updating host data with ${JSON.stringify(dataToUpdate)} for hostId: ${JSON.stringify(hostId)}, host: ${JSON.stringify(hostName)}`);
 
     const hostRepository = AppDataSource.getRepository(Host);
 
@@ -498,11 +498,11 @@ const updateGhesHostById = async (hostId, hostName, dataToUpdate) => {
     );
 
     if (result.affected === 0) {
-        logger.warn(`No active host details found for hostId: ${hostId}`);
+        logger.warn(`No active host details found for hostId: ${JSON.stringify(hostId)}`);
         return;
     }
 
-    logger.info(`Successfully updated ${result.affected} host detail(s) for hostId: ${hostId} of host: ${hostName}`);
+    logger.info(`Successfully updated ${result.affected} host detail(s) for hostId: ${JSON.stringify(hostId)} of host: ${JSON.stringify(hostName)}`);
 
     return result;
 };
@@ -515,7 +515,7 @@ const updateOrganizationsByHostId = async (
     logger.info(
         `Updating organization data with ${JSON.stringify(
             dataToUpdate
-        )} for hostId: ${hostId}, host: ${hostName}`
+        )} for hostId: ${JSON.stringify(hostId)}, host: ${JSON.stringify(hostName)}`
     );
 
     const organizationRepository =
@@ -531,13 +531,13 @@ const updateOrganizationsByHostId = async (
 
     if (result.affected === 0) {
         logger.warn(
-            `No active organizations found for hostId: ${hostId}`
+            `No active organizations found for hostId: ${JSON.stringify(hostId)}`
         );
         return;
     }
 
     logger.info(
-        `Successfully updated ${result.affected} organization(s) for hostId: ${hostId} of host: ${hostName}`
+        `Successfully updated ${result.affected} organization(s) for hostId: ${JSON.stringify(hostId)} of host: ${JSON.stringify(hostName)}`
     );
 
     return result;
@@ -551,7 +551,7 @@ const updateProbotAppDetailsByHostId = async (
     logger.info(
         `Updating probot app details with ${JSON.stringify(
             dataToUpdate
-        )} for hostId: ${hostId}, host: ${hostName}`
+        )} for hostId: ${JSON.stringify(hostId)}, host: ${JSON.stringify(hostName)}`
     );
 
     const probotAppRepository =
@@ -567,13 +567,13 @@ const updateProbotAppDetailsByHostId = async (
 
     if (result.affected === 0) {
         logger.warn(
-            `No active probot app details found for hostId: ${hostId} of host: ${hostName}`
+            `No active probot app details found for hostId: ${JSON.stringify(hostId)} of host: ${JSON.stringify(hostName)}`
         );
         return;
     }
 
     logger.info(
-        `Successfully updated ${result.affected} probot app detail(s) for hostId: ${hostId} of host: ${hostName}`
+        `Successfully updated ${result.affected} probot app detail(s) for hostId: ${JSON.stringify(hostId)} of host: ${JSON.stringify(hostName)}`
     );
 
     return result;
@@ -587,7 +587,7 @@ const updateSecretByHostId = async (
     logger.info(
         `Updating secret details with ${JSON.stringify(
             dataToUpdate
-        )} for hostId: ${hostId}, host: ${hostName}`
+        )} for hostId: ${JSON.stringify(hostId)}, host: ${JSON.stringify(hostName)}`
     );
 
     const organizationRepository =
@@ -610,7 +610,7 @@ const updateSecretByHostId = async (
 
     if (secretIds.length === 0) {
         logger.warn(
-            `No active secret details found for hostId: ${hostId} of host: ${hostName}`
+            `No active secret details found for hostId: ${JSON.stringify(hostId)} of host: ${JSON.stringify(hostName)}`
         );
         return;
     }
@@ -623,7 +623,7 @@ const updateSecretByHostId = async (
         .execute();
 
     logger.info(
-        `Successfully updated ${result.affected} secret detail(s) for hostId: ${hostId} of host: ${hostName}`
+        `Successfully updated ${result.affected} secret detail(s) for hostId: ${JSON.stringify(hostId)} of host: ${JSON.stringify(hostName)}`
     );
 
     return result;
@@ -631,7 +631,7 @@ const updateSecretByHostId = async (
 
 const fetchSecret = async (hostName, veracodeOrganizationId) => {
     logger.info(
-        `Retrieving secret detail by ${hostName} hostName from database`
+        `Retrieving secret detail by ${JSON.stringify(hostName)} hostName from database`
     );
 
     if (!hostName) {
@@ -669,7 +669,7 @@ const fetchSecret = async (hostName, veracodeOrganizationId) => {
 
     if (!organizationData) {
         logger.warn(
-            `No organization found for host ${hostName} and veracodeOrganizationId ${veracodeOrganizationId} to fetch the secret`
+            `No organization found for host ${JSON.stringify(hostName)} and veracodeOrganizationId ${JSON.stringify(veracodeOrganizationId)} to fetch the secret`
         );
 
         return null;
@@ -677,21 +677,21 @@ const fetchSecret = async (hostName, veracodeOrganizationId) => {
 
     if (!organizationData.secret) {
         logger.warn(
-            `No secret found for host ${hostName} and veracodeOrganizationId ${veracodeOrganizationId}`
+            `No secret found for host ${JSON.stringify(hostName)} and veracodeOrganizationId ${JSON.stringify(veracodeOrganizationId)}`
         );
 
         return null;
     }
 
     logger.info(
-        `Fetched secret details from database for ${hostName} hostName`
+        `Fetched secret details from database for ${JSON.stringify(hostName)} hostName`
     );
 
     return organizationData.secret;
 };
 
 const removeSecretsByUpdatedDate = async (removalTime) => {
-    logger.info(`Checking for secrets to delete older than: ${removalTime}`);
+    logger.info(`Checking for secrets to delete older than: ${JSON.stringify(removalTime)}`);
 
     const secretRepository = AppDataSource.getRepository(Secret);
 
@@ -785,7 +785,7 @@ const removeSecretsByUpdatedDate = async (removalTime) => {
         const errorStack = error instanceof Error ? error.stack : undefined;
 
         logger.error(
-            `Error while deleting secrets older than ${removalTime}. Error: ${errorMessage}`,
+            `Error while deleting secrets older than ${JSON.stringify(removalTime)}. Error: ${JSON.stringify(errorMessage)}`,
             errorStack
         );
 
@@ -795,7 +795,7 @@ const removeSecretsByUpdatedDate = async (removalTime) => {
 
 const upsertScans = async (data) => {
     try {
-        logger.info(`Upserting ${data?.organization_name} organization data for repo: ${data?.repository_name} sha: ${data?.sha} scan_type: ${data?.scan_type}`);
+        logger.info(`Upserting ${JSON.stringify(data?.organization_name)} organization data for repo: ${JSON.stringify(data?.repository_name)} sha: ${JSON.stringify(data?.sha)} scan_type: ${JSON.stringify(data?.scan_type)}`);
         const scanRepository = AppDataSource.getRepository(Scans);
 
         let scanData = await scanRepository.findOne({
@@ -807,10 +807,10 @@ const upsertScans = async (data) => {
 
         if (scanData) {
             if (!data.workflow_run_id || !data.check_run_id && data.scan_type !== 'veracode-fix-for-sca' || !data.workflow_completed_time || !data.workflow_status) {
-                logger.info(`upsertScans fn - Missing required details for ${data?.organization_name} organization data for 
-                    repo: ${data?.repository_name} sha: ${data?.sha} scan_type: ${data?.scan_type} - 
-                    workflow run id ${data.workflow_run_id}, check run ID - ${data.check_run_id}, completed time ${data.workflow_completed_time} 
-                    workflow_status ${data.workflow_status}`);
+                logger.info(`upsertScans fn - Missing required details for ${JSON.stringify(data?.organization_name)} organization data for
+                    repo: ${JSON.stringify(data?.repository_name)} sha: ${JSON.stringify(data?.sha)} scan_type: ${JSON.stringify(data?.scan_type)} -
+                    workflow run id ${JSON.stringify(data.workflow_run_id)}, check run ID - ${JSON.stringify(data.check_run_id)}, completed time ${JSON.stringify(data.workflow_completed_time)}
+                    workflow_status ${JSON.stringify(data.workflow_status)}`);
                     return;
             }
             let updateQryResp = await scanRepository.update(
@@ -819,21 +819,21 @@ const upsertScans = async (data) => {
                                     {workflow_run_id: data.workflow_run_id, check_run_id: data.check_run_id, 
                                     workflow_completed_time: data.workflow_completed_time, workflow_status: data.workflow_status}
                                 );
-            logger.info(`Updated ${data?.organization_name} organization details for repo: ${data?.repository_name} 
-                        sha: ${data?.sha} scan_type: ${data?.scan_type}, Query response ${JSON.stringify(updateQryResp)}`);
+            logger.info(`Updated ${JSON.stringify(data?.organization_name)} organization details for repo: ${JSON.stringify(data?.repository_name)}
+                        sha: ${JSON.stringify(data?.sha)} scan_type: ${JSON.stringify(data?.scan_type)}, Query response ${JSON.stringify(updateQryResp)}`);
         } else {
             let insQryResp = await scanRepository.save(data);
-            logger.info(`Inserted ${data?.organization_name} organization details for repo: ${data?.repository_name} sha: ${data?.sha} 
-                        scan_type: ${data?.scan_type}, Query response - ${JSON.stringify(insQryResp)}`);
+            logger.info(`Inserted ${JSON.stringify(data?.organization_name)} organization details for repo: ${JSON.stringify(data?.repository_name)} sha: ${JSON.stringify(data?.sha)}
+                        scan_type: ${JSON.stringify(data?.scan_type)}, Query response - ${JSON.stringify(insQryResp)}`);
         }
 
     } catch (error) {
-        logger.warn(`Error while upsert Scan data for ${data?.organization_name}/${data?.repository_name}, error - ${error}`)
+        logger.warn(`Error while upsert Scan data for ${JSON.stringify(data?.organization_name)}/${JSON.stringify(data?.repository_name)}, error - ${JSON.stringify(error)}`)
     }
 }
 
 const upsertBulkOrganizations = async (organizations, hostName, veracodeOrganizationId, veracodeUserId) => {
-    logger.info(`Upserting ${organizations.length} organizations for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+    logger.info(`Upserting ${organizations.length} organizations for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
     try {
         const hostRepository = AppDataSource.getRepository(Host);
         const organizationRepository = AppDataSource.getRepository(Organization);
@@ -845,7 +845,7 @@ const upsertBulkOrganizations = async (organizations, hostName, veracodeOrganiza
             },
         });
         if (!host) {
-            logger.error(`Host not found for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+            logger.error(`Host not found for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
             throw new Error(`Host not found for ${hostName}`);
         }
 
@@ -858,15 +858,15 @@ const upsertBulkOrganizations = async (organizations, hostName, veracodeOrganiza
         });
 
         await organizationRepository.upsert(organizationDataToUpsert, ['installationId']);
-        logger.info(`Successfully upserted ${organizations.length} organizations for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`Successfully upserted ${organizations.length} organizations for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
     } catch (error) {
-        logger.error(`Error while upserting organizations for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}: ${error.stack || error.message || error}`);
+        logger.error(`Error while upserting organizations for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}: ${JSON.stringify(error.stack || error.message || error)}`);
         throw error;
     }
 }
 
 const fetchOrganizationsByAppStatusAndOrgIds = async (hostName, veracodeOrganizationId, veracodeUserId, appStatus, organizationIds) => {
-    logger.info(`Retrieving organization/s based on hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId} from database`);
+    logger.info(`Retrieving organization/s based on hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)} from database`);
     try {
         const hostRepository = AppDataSource.getRepository(Host);
         const host = await hostRepository.findOne({
@@ -877,7 +877,7 @@ const fetchOrganizationsByAppStatusAndOrgIds = async (hostName, veracodeOrganiza
         });
 
         if (!host) {
-            logger.warn(`No host found for ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+            logger.warn(`No host found for ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
             return [];
         }
         const organizationRepository = AppDataSource.getRepository(Organization);
@@ -899,16 +899,16 @@ const fetchOrganizationsByAppStatusAndOrgIds = async (hostName, veracodeOrganiza
             }
         });
         
-        logger.info(`Fetched ${organizations?.length || 0} organization/s from database for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`Fetched ${organizations?.length || 0} organization/s from database for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
         return organizations || [];
     } catch (error) {
-        logger.error(`Error while fetching organizations from database for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}: ${error.stack || error.message || error}`);
+        logger.error(`Error while fetching organizations from database for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}: ${JSON.stringify(error.stack || error.message || error)}`);
         return [];
     }
 };
 
 const fetchAllOrganizationsFromDB= async (hostName, veracodeOrganizationId, veracodeUserId) => {
-    logger.info(`Retrieving organizations from database: hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+    logger.info(`Retrieving organizations from database: hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
     try {
         const hostRepository = AppDataSource.getRepository(Host);
         const host = await hostRepository.findOne({
@@ -919,7 +919,7 @@ const fetchAllOrganizationsFromDB= async (hostName, veracodeOrganizationId, vera
         });
 
         if (!host) {
-            logger.warn(`No host found: hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+            logger.warn(`No host found: hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
             return [];
         }
         const organizationRepository = AppDataSource.getRepository(Organization);
@@ -941,17 +941,17 @@ const fetchAllOrganizationsFromDB= async (hostName, veracodeOrganizationId, vera
             }
         });
 
-        logger.info(`Fetched ${organizations?.length || 0} organizations from database: hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`Fetched ${organizations?.length || 0} organizations from database: hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
         return organizations || [];
     } catch (error) {
-        logger.error(`Error fetching organizations from database: hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}, error: ${error.message || error}`);
+        logger.error(`Error fetching organizations from database: hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}, error: ${JSON.stringify(error.message || error)}`);
         return [];
     }
 };
 
 const getScansForSha = async (sha, hostName, organizationName, repositoryName) => {
     try {
-        logger.info(`Fetching all scans for SHA: ${sha}, hostName: ${hostName}, organizationName: ${organizationName}, repositoryName: ${repositoryName}`);
+        logger.info(`Fetching all scans for SHA: ${JSON.stringify(sha)}, hostName: ${JSON.stringify(hostName)}, organizationName: ${JSON.stringify(organizationName)}, repositoryName: ${JSON.stringify(repositoryName)}`);
         const scanRepository = AppDataSource.getRepository(ScanAudit);
 
         const scans = await scanRepository.find({
@@ -962,11 +962,11 @@ const getScansForSha = async (sha, hostName, organizationName, repositoryName) =
             }
         });
 
-        logger.info(`Found ${scans.length} scans for SHA: ${sha}, hostName: ${hostName}, organizationName: ${organizationName}, repositoryName: ${repositoryName}`);
+        logger.info(`Found ${scans.length} scans for SHA: ${JSON.stringify(sha)}, hostName: ${JSON.stringify(hostName)}, organizationName: ${JSON.stringify(organizationName)}, repositoryName: ${JSON.stringify(repositoryName)}`);
         return scans;
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        logger.error(`Error while fetching scans for SHA: ${sha}, hostName: ${hostName}, organizationName: ${organizationName}, repositoryName: ${repositoryName}, error: ${errorMessage}`, error);
+        logger.error(`Error while fetching scans for SHA: ${JSON.stringify(sha)}, hostName: ${JSON.stringify(hostName)}, organizationName: ${JSON.stringify(organizationName)}, repositoryName: ${JSON.stringify(repositoryName)}, error: ${JSON.stringify(errorMessage)}`, error);
         return [];
     }
 };
@@ -977,10 +977,10 @@ const fetchOrganizationDetailById = async (
     installationId
 ) => {
     try {
-        logger.info(`Retrieving organization for organizationId: ${organizationId}, installationId: ${installationId || "not provided"}, hostName: ${hostName}`);
+        logger.info(`Retrieving organization for organizationId: ${JSON.stringify(organizationId)}, installationId: ${JSON.stringify(installationId || "not provided")}, hostName: ${JSON.stringify(hostName)}`);
 
         if (!hostName || !organizationId) {
-            logger.error(`Missing required fields while fetching organization. hostName: ${hostName}, organizationId: ${organizationId}`);
+            logger.error(`Missing required fields while fetching organization. hostName: ${JSON.stringify(hostName)}, organizationId: ${JSON.stringify(organizationId)}`);
             return null;
         }
 
@@ -1018,13 +1018,13 @@ const fetchOrganizationDetailById = async (
 
         if (!organization) {
             logger.info(
-                `No active organization found for organizationId: ${organizationId}, installationId: ${installationId || "not provided"}, hostName: ${hostName}`
+                `No active organization found for organizationId: ${JSON.stringify(organizationId)}, installationId: ${JSON.stringify(installationId || "not provided")}, hostName: ${JSON.stringify(hostName)}`
             );
             return null;
         }
 
         logger.info(
-            `Fetched organization details for organizationId: ${organizationId}, organizationName: ${organization.name}, hostName: ${hostName}`
+            `Fetched organization details for organizationId: ${JSON.stringify(organizationId)}, organizationName: ${JSON.stringify(organization.name)}, hostName: ${JSON.stringify(hostName)}`
         );
 
         return organization;
@@ -1032,7 +1032,7 @@ const fetchOrganizationDetailById = async (
         const errorMessage = error instanceof Error ? error.message : String(error);
 
         logger.error(
-            `Failed to fetch organization details for organizationId: ${organizationId}, hostName: ${hostName}. Error: ${errorMessage}`,
+            `Failed to fetch organization details for organizationId: ${JSON.stringify(organizationId)}, hostName: ${JSON.stringify(hostName)}. Error: ${JSON.stringify(errorMessage)}`,
             error instanceof Error ? error.stack : undefined
         );
 
@@ -1059,13 +1059,13 @@ const fetchVeracodeOrgIdByOrgId = async (organizationId) => {
 
         return organizationData?.veracodeOrganizationId || null;
     } catch (error) {
-        logger.error(`Error fetching veracodeOrgId for organizationId ${organizationId}: ${error.message}`);
+        logger.error(`Error fetching veracodeOrgId for organizationId ${JSON.stringify(organizationId)}: ${JSON.stringify(error.message)}`);
         return null;
     }
 };
 
 const fetchOrganizationByOrgId = async (organizationId) => {
-    logger.info(`Retrieving organization detail by organizationID: ${organizationId} from database.`);
+    logger.info(`Retrieving organization detail by organizationID: ${JSON.stringify(organizationId)} from database.`);
 
     try {
         if (!organizationId) {
@@ -1097,13 +1097,13 @@ const fetchOrganizationByOrgId = async (organizationId) => {
             });
 
         if (!organizationData) {
-            logger.warn(`Organization not found for organizationID ${organizationId}.`);
+            logger.warn(`Organization not found for organizationID ${JSON.stringify(organizationId)}.`);
             return null;
         }
-        logger.info(`Successfully retrieved Organization for organizationID ${organizationId}.`);
+        logger.info(`Successfully retrieved Organization for organizationID ${JSON.stringify(organizationId)}.`);
         return organizationData;
     } catch (error) {
-        logger.error(`Error retrieving Organization for organizationID ${organizationId}: ${error.message}`);
+        logger.error(`Error retrieving Organization for organizationID ${JSON.stringify(organizationId)}: ${JSON.stringify(error.message)}`);
         throw error;
     }
 };
