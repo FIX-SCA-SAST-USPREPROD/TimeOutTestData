@@ -9,7 +9,6 @@
 ## Summary
 
 When a Veracode scan finished, the GitHub check run for it often stayed in "queued". The app's update to the check run wasn't failing at GitHub or on the network. It was waiting in a queue inside the app.
-
 Every GitHub write the app makes goes through Octokit's throttling plugin, which sends at most one write per second from each queue. Probot normally gives each GitHub App installation its own queue. Because of a gap in `octokit-auth-probot`, the clients that webhook handlers use all share a single queue per pod, so every customer's writes on a pod line up behind each other. With 5 pods the fleet can send about 18,000 of these writes an hour, and weekday demand reaches that. At peak, a check run update waited 10 to 19 minutes before it was sent.
 
 The current release made it worse. `updateChecks` waited 50 seconds, then sent the same update again without cancelling the first copy, up to 5 times. Each stuck update added up to 5 writes to the queue that was already full. After the fifth attempt the app logged "Check run update permanently failed" and gave up, while the queued copies went out minutes later.
