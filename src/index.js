@@ -116,7 +116,7 @@ expressApp.post("/api/v1/event", async (req, res) => {
     decryptSensitiveFields(probotConfig.probotapp);
 
     if (!probotConfig)
-        return res.status(HttpStatusCode.NotFound).send(`Unknown GitHub host: ${host}`);
+        return res.status(HttpStatusCode.NotFound).send(`Unknown GitHub host: ${encodeURIComponent(host)}`);
 
     try {
         const probotOptions = {
@@ -205,7 +205,7 @@ expressApp.post("/api/v1/event", async (req, res) => {
             `External: ${externalAfter}MB`
         );
 
-        res.status(HttpStatusCode.Ok).send(`${eventName} event has been processed successfully.`);
+        res.status(HttpStatusCode.Ok).send(`${encodeURIComponent(eventName)} event has been processed successfully.`);
     } catch (error) {
         // Memory on error
         const memError = process.memoryUsage();
@@ -217,7 +217,7 @@ expressApp.post("/api/v1/event", async (req, res) => {
             `Heap: ${heapError}MB/${heapMaxError}MB | ` +
             `Error: ${error.stack || error.message || error}`
         );
-        res.status(HttpStatusCode.InternalServerError).send(`Error processing ${eventName} event from analytics_host: ${host}`);
+        res.status(HttpStatusCode.InternalServerError).send(`Error processing ${encodeURIComponent(eventName)} event from analytics_host: ${encodeURIComponent(host)}`);
     }
 });
 
@@ -268,11 +268,11 @@ expressApp.post('/api/v1/storeCredentials', validatePrincipal, async (req, res) 
     try {
         const requestData = { ...requestBody, veracodeOrganizationId , veracodeUserId }
         const maskedBody = maskSensitiveData(requestData);
-        logger.info(`Received payload for the hostName ${requestBody.hostName} : ${JSON.stringify(maskedBody)}`);
+        logger.info(`Received payload for the hostName ${JSON.stringify(requestBody.hostName)} : ${JSON.stringify(maskedBody)}`);
         const uiResponse = await storeCredentials(requestData);
-        res.status(HttpStatusCode.Ok).send(uiResponse)
+        res.status(HttpStatusCode.Ok).send(uiResponse);
     } catch (error) {
-        logger.error(`Failed to store credentials for host ${requestBody.hostName}: ${error.stack || error.message || error}`);
+        logger.error(`Failed to store credentials for host ${JSON.stringify(requestBody.hostName)}: ${JSON.stringify(error.stack || error.message || error)}`);
         res.status(HttpStatusCode.Ok).send({
             status: HttpStatusCode.InternalServerError,
             message: `Unexpected error in storing the credentials.`,
@@ -283,7 +283,7 @@ expressApp.post('/api/v1/storeCredentials', validatePrincipal, async (req, res) 
 
 expressApp.get('/api/v1/validate/:hostName', validatePrincipal, async (req, res) => {
     const { hostName } = req.params;
-    logger.info(`Initiating process to verify app exist or not for ${hostName} host.`);
+    logger.info(`Initiating process to verify app exist or not for ${JSON.stringify(hostName)} host.`);
 
     try {
         if (!hostName) {
@@ -296,7 +296,7 @@ expressApp.get('/api/v1/validate/:hostName', validatePrincipal, async (req, res)
         const response = await appExist(hostName);
         return res.status(HttpStatusCode.Ok).send(response);
     } catch (error) {
-        logger.error(`Error occurred while verifying app exist or not in ${hostName} host: ${error.stack || error.message || error}`);
+        logger.error(`Error occurred while verifying app exist or not in ${JSON.stringify(hostName)} host: ${JSON.stringify(error.stack || error.message || error)}`);
         return res.status(HttpStatusCode.Ok).send({
             status: HttpStatusCode.InternalServerError,
             message: `Internal server error while checking app existence for ${hostName} host`,
@@ -311,12 +311,12 @@ expressApp.get('/api/v1/hosts', validatePrincipal ,async (req, res) => {
     const veracodeOrganizationId = claims?.sub?.organizationId;
     const veracodeUserId = claims?.sub?.userId;
 
-    logger.info(`Processing request to retrieve hostnames for veracodeOrganizationId: ${veracodeOrganizationId}`);
+    logger.info(`Processing request to retrieve hostnames for veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}`);
     try {
         const response = await getHostByVeracodeOrgId(veracodeOrganizationId, veracodeUserId);
         return res.status(HttpStatusCode.Ok).send(response);
     } catch (error) {
-        logger.error(`Failed to retrieve hostnames for veracodeOrganizationId: ${veracodeOrganizationId}. Error: ${error.stack || error.message || error}`, error);
+        logger.error(`Failed to retrieve hostnames for veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}. Error: ${JSON.stringify(error.stack || error.message || error)}`, error);
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
             message: "Internal server error while retrieving hostname data.",
@@ -333,12 +333,12 @@ expressApp.post('/api/v1/status', validatePrincipal, async (req, res) => {
     const {hostName, organizationIds} = req.body;
 
     try {
-        logger.info(`Processing request to fetch status for host: ${hostName} and organizationIds: ${organizationIds}`);
+        logger.info(`Processing request to fetch status for host: ${JSON.stringify(hostName)} and organizationIds: ${JSON.stringify(organizationIds)}`);
 
         const fetchedOrganizations = await getStatusByOrganizationIds(hostName, veracodeOrganizationId, veracodeUserId, organizationIds);
         res.status(HttpStatusCode.Ok).send(fetchedOrganizations);
     } catch (error) {
-        logger.error(`Failed to fetch organizations for the host ${hostName} by ${organizationIds} organizationIds ,Error : ${error.stack || error.message || error}`);
+        logger.error(`Failed to fetch organizations for the host ${JSON.stringify(hostName)} by ${JSON.stringify(organizationIds)} organizationIds ,Error : ${JSON.stringify(error.stack || error.message || error)}`);
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
             message: "Internal server error while fetching organizations.",
@@ -355,13 +355,13 @@ expressApp.post('/api/v1/fetchOrganizations', validatePrincipal ,async (req, res
 
     try {
         const {hostName, userPat, page, limit} = req.body;
-        logger.info(`Processing request to fetch organizations for host: ${hostName}.`);
+        logger.info(`Processing request to fetch organizations for host: ${JSON.stringify(hostName)}.`);
 
         const fetchedOrganizations = await getOrganizations(hostName, userPat, page, limit, veracodeOrganizationId, veracodeUserId);
         res.status(HttpStatusCode.Ok).send(fetchedOrganizations);
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        logger.error(`Failed to fetch organizations for the host ,Error: ${errorMessage} : ${error.stack || error.message || error}`);
+        logger.error(`Failed to fetch organizations for the host ,Error: ${JSON.stringify(errorMessage)} : ${JSON.stringify(error.stack || error.message || error)}`);
 
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
@@ -387,13 +387,13 @@ expressApp.post('/api/v1/validatePAT', validatePrincipal, async (req, res) => {
             });
         }
 
-        logger.info(`Processing request to validate PAT for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`Processing request to validate PAT for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
         const result = await validatePAT(hostName, token, veracodeOrganizationId, veracodeUserId);
 
         res.status(HttpStatusCode.Ok).json(result);
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        logger.error(`Failed to validate PAT. Error: ${errorMessage} : ${error.stack || error.message || error}`);
+        logger.error(`Failed to validate PAT. Error: ${JSON.stringify(errorMessage)} : ${JSON.stringify(error.stack || error.message || error)}`);
 
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
@@ -411,7 +411,7 @@ expressApp.post('/api/v1/setupApp', validatePrincipal, async (req, res) => {
     return res.status(HttpStatusCode.Ok).json({
         status: HttpStatusCode.Created
     });
-})
+});
 
 expressApp.post('/api/v1/fetchAppDetailsByAuthCode', validatePrincipal, async (req, res) => {
     try {
@@ -436,7 +436,7 @@ expressApp.post('/api/v1/fetchAppDetailsByAuthCode', validatePrincipal, async (r
 
 expressApp.put("/api/v1/updateCredentials", validatePrincipal, async(req,res)=>{
     const requestBody = req.body;
-    logger.info(`Initiating process to update the credential for ${requestBody.hostName} host.`);
+    logger.info(`Initiating process to update the credential for ${JSON.stringify(requestBody.hostName)} host.`);
 
     if(!requestBody.hostName){
         logger.error(`hostName is required`);
@@ -459,7 +459,7 @@ expressApp.put("/api/v1/updateCredentials", validatePrincipal, async(req,res)=>{
         res.status(HttpStatusCode.Ok).send(updateResponse);
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        logger.error(`Unexpected error while updating the credentials, Error: ${errorMessage}: ${error.stack || error.message || error}`);
+        logger.error(`Unexpected error while updating the credentials, Error: ${JSON.stringify(errorMessage)}: ${JSON.stringify(error.stack || error.message || error)}`);
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
             message: "Internal server error while updating organizations secrets.",
@@ -481,7 +481,7 @@ expressApp.post('/api/v1/retry', async (req, res) => {
         res.status(HttpStatusCode.Ok).send(response);
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        logger.error(`Failed to retry the installation. Error: ${errorMessage} : ${error.stack || error.message || error}`);
+        logger.error(`Failed to retry the installation. Error: ${JSON.stringify(errorMessage)} : ${JSON.stringify(error.stack || error.message || error)}`);
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
             message: "Internal server error while retrying the installation.",
@@ -497,13 +497,13 @@ expressApp.post('/api/v1/fetchGithubOrganizations', validatePrincipal, async (re
         const claims = await getClaimsFromPrincipal(principal);
         const veracodeOrganizationId = claims?.sub?.organizationId;
         const veracodeUserId = claims?.sub?.userId;
-        logger.info(`Processing request to fetch organizations for veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}, organizationType: ${organizationType}`)
-        const response = await fetchGithubOrganizations(hostName, userPat, veracodeOrganizationId, veracodeUserId, organizationType)
+        logger.info(`Processing request to fetch organizations for veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}, organizationType: ${JSON.stringify(organizationType)}`);
+        const response = await fetchGithubOrganizations(hostName, userPat, veracodeOrganizationId, veracodeUserId, organizationType);
         res.status(HttpStatusCode.Ok).send(response);
     }
     catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        logger.error(`Failed to list organizations. Error: ${errorMessage} : ${error.stack || error.message || error}`);
+        logger.error(`Failed to list organizations. Error: ${JSON.stringify(errorMessage)} : ${JSON.stringify(error.stack || error.message || error)}`);
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
             message: "Internal server error while listing organizations.",
@@ -627,11 +627,11 @@ expressApp.post('/api/v1/uninstallOrganizations', validatePrincipal, async (req,
 expressApp.post('/api/v1/fetchRepositories', async (req, res) => {
     const {organizationId, existingRepositories} = req.body
     try {
-      logger.info(`Received request to fetch repositories from Scheduled Service for organizationId: ${organizationId}.`);
+      logger.info(`Received request to fetch repositories from Scheduled Service for organizationId: ${JSON.stringify(organizationId)}.`);
         const response = await fetchAllRepositories(organizationId, existingRepositories);
         res.status(HttpStatusCode.Ok).send(response);
     } catch (error) {
-        logger.error(`Unexpected error in getting repositories for organizationId: ${organizationId} : ${error instanceof Error ? error.message : String(error)}`);
+        logger.error(`Unexpected error in getting repositories for organizationId: ${JSON.stringify(organizationId)} : ${JSON.stringify(error instanceof Error ? error.message : String(error))}`);
         res.status(HttpStatusCode.Ok).json({status: HttpStatusCode.InternalServerError, message: `Failed to retrieve repositories`});
     }
 });
@@ -696,7 +696,7 @@ expressApp.listen(appConfig().appPort, () => {
         logger.info(`GitHub server is running at: http://localhost:${appConfig().appPort}`);
         logger.info(`System locale: ${process.env.LANG || process.env.LANGUAGE || process.env.LC_ALL || process.env.LC_MESSAGES || 'Not set'}`);
         logger.info(`Logging level set to ${appConfig().logLevel}`);
-    }
+    });
 );
 
 module.exports = expressApp;
