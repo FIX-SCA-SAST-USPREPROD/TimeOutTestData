@@ -13,7 +13,6 @@ npm start
 ```
 
 ## Docker
-
 ```sh
 # 1. Build container
 docker build -t timeouttestdata .
