@@ -12,7 +12,7 @@ npm install
 npm start
 ```
 
-## Docker
+## Docker!
 
 ```sh
 # 1. Build container
