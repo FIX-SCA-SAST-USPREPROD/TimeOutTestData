@@ -24,7 +24,7 @@ const updateScanStatusToScheduledService = async (orgId, installationId, buildSt
             logger.error(`Complete-scan API call failed for orgId: ${orgId}, installationId: ${installationId}, buildStatus: ${buildStatus}, repoId: ${repositoryId}, response: ${JSON.stringify(response)}, error: ${response?.data?.message || 'Unknown error'}.`);
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        logger.error(`Unexpected error calling complete-scan API for orgId: ${orgId}, installationId: ${installationId}, buildStatus: ${buildStatus}, repoId: ${repositoryId} error: ${errorMessage}`, error);
+        logger.error(`Unexpected error calling complete-scan API for orgId: ${orgId}, installationId: ${installationId}, buildStatus: ${buildStatus}, repoId: ${repositoryId} error: ${JSON.stringify(errorMessage)}`, error);
     }
 }
 
@@ -54,7 +54,7 @@ const syncInstallationManager = async (organizationName,  organizationId, instal
 
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        logger.error(`Unexpected error calling installation-manager API for organizationName: ${organizationName}, installationId: ${installationId}, veracodeOrgId: ${veracodeOrgId}, veracodeUserId: ${veracodeUserId} for the provider: ${scmProvider} error: ${errorMessage}`, error);
+        logger.error(`Unexpected error calling installation-manager API for organizationName: ${organizationName}, installationId: ${installationId}, veracodeOrgId: ${veracodeOrgId}, veracodeUserId: ${veracodeUserId} for the provider: ${scmProvider} error: ${JSON.stringify(errorMessage)}`, error);
     }
 };
 
@@ -84,7 +84,7 @@ const syncUninstallationManager = async (organizationName,  organizationId, inst
 
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        logger.error(`Unexpected error calling uninstallation-manager API for organizationName: ${organizationName}, installationId: ${installationId}, veracodeOrgId: ${veracodeOrgId}, veracodeUserId: ${veracodeUserId} for the provider: ${scmProvider} error: ${errorMessage}`, error);
+        logger.error(`Unexpected error calling uninstallation-manager API for organizationName: ${organizationName}, installationId: ${installationId}, veracodeOrgId: ${veracodeOrgId}, veracodeUserId: ${veracodeUserId} for the provider: ${scmProvider} error: ${JSON.stringify(errorMessage)}`, error);
     }
 };
 
